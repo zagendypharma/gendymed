@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>التسجيل قريبًا | GendyMED</title>
-<meta name="description" content="التسجيل في منصة GendyMED سيكون متاحًا قريبًا.">
+<title>دخول الفريق الطبي | GendyMED جندي ميد</title>
+<meta name="description" content="تسجيل دخول الفريق الطبي إلى منصة GendyMED (جندي ميد): بالبريد الإلكتروني وكلمة المرور أو بحساب Google. محتوى الفريق الطبي لا يظهر إلا بعد تسجيل الدخول وتأكيد البريد.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://gendymed.web.app/login.html">
 <link rel="alternate" hreflang="ar" href="https://gendymed.web.app/login.html">
@@ -21,18 +21,187 @@
 <header class="site-header">
   <a class="logo" href="index.html" aria-label="GendyMED"><span class="logo-gendy">Gendy</span><span class="logo-med">MED</span></a>
   <nav class="header-actions" aria-label="إجراءات">
+    <button class="btn btn-outline btn-font" type="button" data-font="down" aria-label="تصغير الخط">أ-</button>
+    <button class="btn btn-outline btn-font" type="button" data-font="up" aria-label="تكبير الخط">أ+</button>
     <a class="btn btn-outline" href="en/login.html" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 
-<main class="hero" style="min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-  <h1>التسجيل قريبًا</h1>
-  <a class="btn btn-login" href="index.html" style="margin-top:26px;">العودة إلى الصفحة الرئيسية</a>
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>دخول الفريق الطبي</h1>
+    <p class="auth-sub">المحتوى العام متاح للجميع دون دخول. أما محتوى الفريق الطبي فيظهر تلقائيًا هنا بعد تسجيل الدخول وتأكيد البريد الإلكتروني.</p>
+
+    <div class="notice-box" data-auth-unconfigured hidden>
+      <p><strong>تسجيل الدخول قيد الإعداد النهائي.</strong> تُفعَّل هذه الصفحة فور إتمام ربط إعدادات Firebase بالمنصة، وستعمل بعدها مباشرة دون أي تغيير هنا.</p>
+      <a class="btn btn-login" href="index.html">العودة إلى الصفحة الرئيسية</a>
+    </div>
+
+    <div data-auth-ui hidden>
+      <div class="auth-tabs" role="tablist" aria-label="طريقة الدخول">
+        <button type="button" data-tab="signin" class="active">تسجيل الدخول</button>
+        <button type="button" data-tab="register">حساب جديد</button>
+      </div>
+
+      <form data-form-signin novalidate>
+        <div class="auth-field">
+          <label for="si-email">البريد الإلكتروني</label>
+          <input id="si-email" type="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="si-password">كلمة المرور</label>
+          <input id="si-password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-auth-submit" type="submit">دخول</button>
+        <a class="auth-forgot" href="#" data-forgot>نسيت كلمة المرور؟</a>
+      </form>
+
+      <form data-form-register hidden novalidate>
+        <div class="auth-field">
+          <label for="rg-email">البريد الإلكتروني</label>
+          <input id="rg-email" type="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="rg-password">كلمة المرور</label>
+          <input id="rg-password" type="password" name="password" autocomplete="new-password" required>
+        </div>
+        <div class="auth-field">
+          <label for="rg-password2">تأكيد كلمة المرور</label>
+          <input id="rg-password2" type="password" name="password2" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn-auth-submit" type="submit">إنشاء الحساب</button>
+        <p class="auth-note">بعد إنشاء الحساب ستصلك رسالة تأكيد على بريدك؛ فعّلها أولًا، ثم سيظهر لك محتوى الفريق الطبي تلقائيًا عند الدخول.</p>
+      </form>
+
+      <div class="auth-divider">أو تابع بحساب</div>
+      <button class="provider-btn" type="button" data-provider="google">Google</button>
+      <button class="provider-btn" type="button" data-provider="facebook" disabled>Facebook <span class="soon">قريبًا</span></button>
+      <p class="auth-note">الدخول بحساب Facebook بانتظار خطوة ربط تطبيق Meta من إدارة المنصة.</p>
+
+      <p class="auth-msg" data-auth-msg role="alert" aria-live="polite"></p>
+    </div>
+  </div>
 </main>
 
 <footer class="site-footer">
   <p class="footer-goal">منصة تعليمية غير تجارية للفريق الطبي. مراجع موثوقة فقط، والقرار للفريق الطبي.</p>
 </footer>
 
+<script src="assets/js/main.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var msg = document.querySelector("[data-auth-msg]");
+  function show(text, ok) {
+    msg.textContent = text || "";
+    msg.className = "auth-msg " + (ok ? "ok" : "error");
+  }
+  var ERRORS = {
+    "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found": "لا يوجد حساب بهذا البريد.",
+    "auth/wrong-password": "كلمة المرور غير صحيحة.",
+    "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+    "auth/email-already-in-use": "هذا البريد مسجل بالفعل — جرّب تسجيل الدخول.",
+    "auth/weak-password": "كلمة المرور ضعيفة — يجب أن تكون 6 أحرف على الأقل.",
+    "auth/popup-closed-by-user": "أُغلقت نافذة الدخول قبل إتمام العملية.",
+    "auth/cancelled-popup-request": "أُلغيت عملية الدخول.",
+    "auth/operation-not-allowed": "طريقة الدخول هذه غير مفعّلة بعد في إعدادات المنصة.",
+    "auth/too-many-requests": "محاولات كثيرة — انتظر قليلًا ثم حاول مجددًا.",
+    "auth/network-request-failed": "خطأ في الاتصال — تحقق من الإنترنت وحاول مجددًا."
+  };
+  function errText(e) { return ERRORS[e && e.code] || "حدث خطأ غير متوقع — حاول مجددًا."; }
+
+  if (!window.GendyAuth.configured) {
+    document.querySelector("[data-auth-unconfigured]").hidden = false;
+    return;
+  }
+  document.querySelector("[data-auth-ui]").hidden = false;
+
+  // Already signed in? Switch automatically to the staff area — no extra steps.
+  window.GendyAuth.onUser(function (user) {
+    if (user) window.location.replace("staff.html");
+  });
+
+  function whenSdk(cb) {
+    var t = setInterval(function () {
+      if (window.GendyAuth._sdk) { clearInterval(t); cb(window.GendyAuth._sdk); }
+    }, 50);
+  }
+
+  // Tabs
+  var signinForm = document.querySelector("[data-form-signin]");
+  var registerForm = document.querySelector("[data-form-register]");
+  document.querySelectorAll("[data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var reg = btn.getAttribute("data-tab") === "register";
+      signinForm.hidden = reg;
+      registerForm.hidden = !reg;
+      show("");
+    });
+  });
+
+  signinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("si-email").value.trim();
+    var pass = document.getElementById("si-password").value;
+    whenSdk(function (sdk) {
+      sdk.authMod.signInWithEmailAndPassword(sdk.auth, email, pass)
+        .then(function () { show("تم تسجيل الدخول — جارٍ التحويل إلى منطقة الفريق الطبي...", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  registerForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("rg-email").value.trim();
+    var pass = document.getElementById("rg-password").value;
+    var pass2 = document.getElementById("rg-password2").value;
+    if (pass !== pass2) { show("كلمتا المرور غير متطابقتين."); return; }
+    whenSdk(function (sdk) {
+      sdk.authMod.createUserWithEmailAndPassword(sdk.auth, email, pass)
+        .then(function (cred) {
+          var user = cred.user;
+          // Best-effort profile document (self-only per firestore.rules).
+          try {
+            sdk.fsMod.setDoc(sdk.fsMod.doc(sdk.db, "users", user.uid), {
+              uid: user.uid,
+              email: user.email,
+              createdAt: sdk.fsMod.serverTimestamp()
+            }).catch(function () {});
+          } catch (ignore) {}
+          return sdk.authMod.sendEmailVerification(user);
+        })
+        .then(function () {
+          show("تم إنشاء الحساب وإرسال رسالة تأكيد إلى بريدك. فعّل بريدك أولًا، ثم ادخل إلى منطقة الفريق الطبي.", true);
+        })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  document.querySelector("[data-forgot]").addEventListener("click", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("si-email").value.trim();
+    if (!email) { show("اكتب بريدك الإلكتروني أولًا، ثم اضغط «نسيت كلمة المرور»."); return; }
+    whenSdk(function (sdk) {
+      sdk.authMod.sendPasswordResetEmail(sdk.auth, email)
+        .then(function () { show("أُرسلت رسالة إعادة تعيين كلمة المرور إلى بريدك.", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  document.querySelector('[data-provider="google"]').addEventListener("click", function () {
+    whenSdk(function (sdk) {
+      var provider = new sdk.authMod.GoogleAuthProvider();
+      sdk.authMod.signInWithPopup(sdk.auth, provider)
+        .then(function () { show("تم تسجيل الدخول — جارٍ التحويل إلى منطقة الفريق الطبي...", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+})();
+</script>
 </body>
 </html>

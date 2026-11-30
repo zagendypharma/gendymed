@@ -40,3 +40,16 @@
 - Visual identity: approved v5 palette — teal `#006D77`, light teal `#0A8F9C`, green `#1FA37A`, yellow `#FFC700`, sand `#F6F2EA`, red `#D62839`, ink `#1B2A2F`.
 - Verse: Ash-Shu'ara 26:80. Arabic tafsir is the exact Tafsir al-Muyassar sentence for the verse. The English tafsir line is a working translation of that sentence and should be reviewed (or replaced by a published English tafsir) before launch.
 - Not in phase 1: registration (coming soon), real search backend, voice/image search, AI ranking, Drive linking. The search UI is a front-end demo only.
+
+## Technical notes (phase 2 — two-layer access)
+
+- **Layer 1 (public):** the phase-1 awareness pages stay open to everyone, no login.
+- **Layer 2 (staff):** `login.html` / `en/login.html` are now real Firebase Authentication pages (email/password + Google wired; Facebook button visible but pending the owner's Meta app step). Sign-in state is detected automatically (`onAuthStateChanged` in `assets/js/auth.js`): a signed-in user is switched to `staff.html` / `en/staff.html` with no extra steps, and the header button becomes a staff-area link.
+- **Staff data:** read only from Firestore collections (`staff_announcements`, `clinical_protocols`, `staff_protocols`, `drug_references`, `clinical_data`, `medical_team`, `staff_content`) — never from files in this repo. Empty collections show a clean "لا محتوى بعد / No content yet" state.
+- **Rules:** `firebase/firestore.rules` implements the two layers (staff reads require `request.auth.token.email_verified == true`; `/users/{uid}` self-only; catch-all deny). `firebase.json` at the root points Hosting at the repo root and Firestore at that rules file.
+- **⚠ Remaining platform steps (not done from the repo side):**
+  1. Paste the real Firebase web config into `assets/js/firebase-config.js` (values are `REPLACE_*` placeholders — no key was invented; config comes from Firebase Console → Project settings → the "GendyMED Web" app).
+  2. Deploy `firebase/firestore.rules` to project `gendymed-57162` (Console → Firestore → Rules, or `firebase deploy --only firestore:rules`).
+  3. Confirm/enable the Email/Password and Google providers in the console; add the Facebook provider after the Meta app step.
+  4. Add the `FIREBASE_SERVICE_ACCOUNT_GENDYMED_57162` repo secret (owner-level service-account key) to activate `.github/workflows/firebase-hosting-merge.yml`, then uncomment its `push:` trigger.
+- SEO: JSON-LD is now an Organization + WebSite graph whose `alternateName` carries all brand variants («جندي ميد»، «جندي مد»، «جيندي ميد»، «جنديميد»، "GendyMed", "Gendy Med") and spells out that "Med" is short for "Medical". The sitemap lists public pages only; staff pages are `noindex` and disallowed in `robots.txt`.

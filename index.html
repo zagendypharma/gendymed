@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>GendyMED | مرجع طبي حديث ومثبت للفريق الطبي</title>
-<meta name="description" content="GendyMED منصة تعليمية غير تجارية للفريق الطبي (أطباء، صيادلة، تمريض، معامل): مرجع حديث ومثبت يجمع أفضل المراجع والأبحاث الطبية في التشخيص والعلاج والجراحة والأدوية، مع بحث بالكتابة والصوت والصورة وترتيب النتائج بنسب مطابقة صادقة.">
-<meta name="keywords" content="مرجع طبي, تشخيص, علاج, جراحة, أدوية, مواد فعالة, بروتوكولات علاجية, الفريق الطبي, أبحاث طبية, GendyMED">
+<title>GendyMED جندي ميد | مرجع طبي حديث ومثبت للفريق الطبي</title>
+<meta name="description" content="GendyMED (جندي ميد) منصة تعليمية غير تجارية للفريق الطبي (أطباء، صيادلة، تمريض، معامل): مرجع حديث ومثبت يجمع أفضل المراجع والأبحاث الطبية في التشخيص والعلاج والجراحة والأدوية، مع بحث بالكتابة والصوت والصورة وترتيب النتائج بنسب مطابقة صادقة.">
+<meta name="keywords" content="مرجع طبي, تشخيص, علاج, جراحة, أدوية, مواد فعالة, بروتوكولات علاجية, الفريق الطبي, أبحاث طبية, GendyMED, جندي ميد, جندي مد, جيندي ميد, جنديميد, GendyMed, Gendy Med">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://gendymed.web.app/">
 <link rel="alternate" hreflang="ar" href="https://gendymed.web.app/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GendyMED">
 <meta property="og:title" content="GendyMED | مرجع طبي حديث ومثبت للفريق الطبي">
-<meta property="og:description" content="منصة تعليمية غير تجارية للفريق الطبي: أحدث المراجع والأبحاث الموثوقة في التشخيص والعلاج والجراحة والأدوية في مكان واحد.">
+<meta property="og:description" content="جندي ميد GendyMED — منصة تعليمية غير تجارية للفريق الطبي: أحدث المراجع والأبحاث الموثوقة في التشخيص والعلاج والجراحة والأدوية في مكان واحد.">
 <meta property="og:url" content="https://gendymed.web.app/">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="en_US">
@@ -28,18 +28,31 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "GendyMED",
-  "alternateName": "جندي ميد",
-  "url": "https://gendymed.web.app/",
-  "inLanguage": ["ar", "en"],
-  "description": "منصة تعليمية غير تجارية للفريق الطبي: مرجع طبي حديث ومثبت يجمع أفضل المراجع والأبحاث في التشخيص والعلاج والجراحة والأدوية.",
-  "isAccessibleForFree": true,
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://gendymed.web.app/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://gendymed.web.app/#org",
+      "name": "GendyMED",
+      "alternateName": ["GendyMED", "GendyMed", "Gendy Med", "جندي ميد", "جندي مد", "جيندي ميد", "جنديميد"],
+      "url": "https://gendymed.web.app/",
+      "description": "GendyMED (جندي ميد) — Med is short for Medical: منصة تعليمية غير تجارية للفريق الطبي، مرجع طبي حديث ومثبت في التشخيص والعلاج والجراحة والأدوية."
+    },
+    {
+      "@type": "WebSite",
+      "name": "GendyMED",
+      "alternateName": ["GendyMED", "GendyMed", "Gendy Med", "جندي ميد", "جندي مد", "جيندي ميد", "جنديميد"],
+      "url": "https://gendymed.web.app/",
+      "inLanguage": ["ar", "en"],
+      "publisher": { "@id": "https://gendymed.web.app/#org" },
+      "description": "منصة تعليمية غير تجارية للفريق الطبي: مرجع طبي حديث ومثبت يجمع أفضل المراجع والأبحاث في التشخيص والعلاج والجراحة والأدوية.",
+      "isAccessibleForFree": true,
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://gendymed.web.app/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -51,7 +64,7 @@
     <button class="btn btn-outline btn-font" type="button" data-font="down" aria-label="تصغير الخط">أ-</button>
     <button class="btn btn-outline btn-font" type="button" data-font="up" aria-label="تكبير الخط">أ+</button>
     <a class="btn btn-outline" href="en/" hreflang="en" lang="en">English</a>
-    <a class="btn btn-login" href="login.html">تسجيل الدخول</a>
+    <a class="btn btn-login" href="login.html" data-auth-link data-staff-href="staff.html">تسجيل الدخول</a>
   </nav>
 </header>
 
@@ -155,5 +168,7 @@
 </footer>
 
 <script src="assets/js/main.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/auth.js"></script>
 </body>
 </html>
