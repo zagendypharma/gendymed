@@ -1,0 +1,31 @@
+# GendyMED — Firebase Hosting deploy via GitHub Actions (the free route).
+#
+# STATUS: INACTIVE for automatic deploys. It runs only when started manually
+# (workflow_dispatch) and it needs the repo secret
+#   FIREBASE_SERVICE_ACCOUNT_GENDYMED_57162
+# which requires a Firebase service-account key for project gendymed-57162 —
+# generating that key is an OWNER-level step (project owner: GendyMedeg).
+#
+# TO ACTIVATE automatic deploy on every push to main:
+#   1. Add the secret above (repo → Settings → Secrets and variables → Actions).
+#   2. Uncomment the `push:` trigger below.
+name: Deploy to Firebase Hosting
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GENDYMED_57162 }}
+          channelId: live
+          projectId: gendymed-57162
