@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Staff area | GendyMED</title>
+<meta name="description" content="The GendyMED staff area: professional content shown only after sign-in with a verified email.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://gendymed.web.app/en/staff.html">
+<link rel="alternate" hreflang="ar" href="https://gendymed.web.app/staff.html">
+<link rel="alternate" hreflang="en" href="https://gendymed.web.app/en/staff.html">
+<meta name="theme-color" content="#006D77">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="ltr">
+
+<header class="site-header">
+  <a class="logo" href="index.html" aria-label="GendyMED"><span class="logo-gendy">Gendy</span><span class="logo-med">MED</span></a>
+  <nav class="header-actions" aria-label="Actions">
+    <button class="btn btn-outline btn-font" type="button" data-font="down" aria-label="Decrease font size">A-</button>
+    <button class="btn btn-outline btn-font" type="button" data-font="up" aria-label="Increase font size">A+</button>
+    <a class="btn btn-outline" href="../staff.html" hreflang="ar" lang="ar">العربية</a>
+    <a class="btn btn-login" href="staff.html" data-auth-link data-staff-href="staff.html">Login</a>
+  </nav>
+</header>
+
+<main class="staff-wrap">
+  <div class="staff-head">
+    <h1>Staff area</h1>
+    <p class="staff-user" data-staff-user></p>
+  </div>
+
+  <div class="notice-box" data-staff-loading>Checking your sign-in state...</div>
+
+  <div class="notice-box" data-staff-unconfigured hidden>
+    <p><strong>Sign-in setup is not complete yet.</strong> The staff area activates as soon as the platform's Firebase configuration is connected.</p>
+    <a class="btn btn-login" href="index.html">Back to home</a>
+  </div>
+
+  <div class="notice-box" data-staff-verify hidden>
+    <p><strong>Your email is not verified yet.</strong> Open the verification email in your inbox, click the activation link, then refresh this page. Staff content is shown only to verified accounts.</p>
+    <button class="btn btn-login" type="button" data-resend>Resend verification email</button>
+    <p class="auth-msg" data-staff-msg role="alert" aria-live="polite"></p>
+  </div>
+
+  <div class="notice-box" data-staff-denied hidden>
+    <p><strong>Staff content cannot be reached right now.</strong> The access rules may not be published on the platform yet, or your account may not have permission yet. Try again later; if it persists, contact the platform administration.</p>
+  </div>
+
+  <div data-staff-content hidden>
+    <section data-staff-section="staff_announcements">
+      <h2>Staff announcements</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="clinical_protocols">
+      <h2>Clinical protocols</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="staff_protocols">
+      <h2>Protocols and treatment policies</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="drug_references">
+      <h2>Drug references</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="clinical_data">
+      <h2>Clinical data</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="medical_team">
+      <h2>Medical team</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+    <section data-staff-section="staff_content">
+      <h2>Staff content</h2>
+      <div class="staff-grid" data-staff-grid></div>
+      <p class="staff-empty" data-staff-empty>No content yet</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p class="footer-goal">Educational, non-commercial platform for the medical team. Trusted references only; the medical team decides.</p>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/firebase-config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var loading = document.querySelector("[data-staff-loading]");
+  var unconfigured = document.querySelector("[data-staff-unconfigured]");
+  var verifyBox = document.querySelector("[data-staff-verify]");
+  var deniedBox = document.querySelector("[data-staff-denied]");
+  var content = document.querySelector("[data-staff-content]");
+  var userLine = document.querySelector("[data-staff-user]");
+  var handled = false;
+
+  function show(el) {
+    [loading, unconfigured, verifyBox, deniedBox, content].forEach(function (x) { x.hidden = x !== el; });
+    if (el === content) content.hidden = false;
+  }
+
+  if (!window.GendyAuth.configured) { show(unconfigured); return; }
+
+  window.GendyAuth.onUser(function (user) {
+    if (handled) return;
+    if (!user) { window.location.replace("login.html"); return; }
+    handled = true;
+    userLine.textContent = user.email || "";
+    if (!user.emailVerified) {
+      show(verifyBox);
+      var resend = document.querySelector("[data-resend]");
+      var msg = document.querySelector("[data-staff-msg]");
+      resend.addEventListener("click", function () {
+        var sdk = window.GendyAuth._sdk;
+        if (!sdk) return;
+        sdk.authMod.sendEmailVerification(user)
+          .then(function () { msg.textContent = "A new verification email was sent to your inbox."; msg.className = "auth-msg ok"; })
+          .catch(function () { msg.textContent = "Could not send right now — try again shortly."; msg.className = "auth-msg error"; });
+      });
+      return;
+    }
+    loadContent();
+  });
+
+  function loadContent() {
+    var t = setInterval(function () {
+      if (window.GendyAuth._sdk) { clearInterval(t); fetchAll(window.GendyAuth._sdk); }
+    }, 50);
+  }
+
+  function fetchAll(sdk) {
+    var fs = sdk.fsMod;
+    var names = ["staff_announcements", "clinical_protocols", "staff_protocols", "drug_references", "clinical_data", "medical_team", "staff_content"];
+    var jobs = names.map(function (name) {
+      var q;
+      try { q = fs.query(fs.collection(sdk.db, name), fs.orderBy("createdAt", "desc")); }
+      catch (e) { q = fs.collection(sdk.db, name); }
+      return fs.getDocs(q).then(function (snap) { return { name: name, snap: snap }; });
+    });
+    Promise.all(jobs).then(function (results) {
+      show(content);
+      results.forEach(function (r) { render(r.name, r.snap); });
+    }).catch(function () { show(deniedBox); });
+  }
+
+  function render(name, snap) {
+    var section = document.querySelector('[data-staff-section="' + name + '"]');
+    if (!section) return;
+    var grid = section.querySelector("[data-staff-grid]");
+    var empty = section.querySelector("[data-staff-empty]");
+    grid.textContent = "";
+    if (snap.empty) { empty.hidden = false; return; }
+    empty.hidden = true;
+    snap.forEach(function (doc) {
+      var d = doc.data() || {};
+      var card = document.createElement("article");
+      card.className = "staff-item";
+      if (d.category) {
+        var cat = document.createElement("p");
+        cat.className = "staff-cat";
+        cat.textContent = String(d.category);
+        card.appendChild(cat);
+      }
+      var h = document.createElement("h3");
+      h.textContent = d.title ? String(d.title) : "Untitled";
+      card.appendChild(h);
+      if (d.body) {
+        var body = document.createElement("p");
+        body.className = "staff-body";
+        body.textContent = String(d.body);
+        card.appendChild(body);
+      }
+      grid.appendChild(card);
+    });
+  }
+})();
+</script>
+</body>
+</html>

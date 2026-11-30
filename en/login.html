@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Registration coming soon | GendyMED</title>
-<meta name="description" content="Registration for GendyMED is coming soon.">
+<title>Medical team sign-in | GendyMED</title>
+<meta name="description" content="Medical team sign-in to GendyMED: email and password, or a Google account. Staff content appears only after sign-in with a verified email.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://gendymed.web.app/en/login.html">
 <link rel="alternate" hreflang="ar" href="https://gendymed.web.app/login.html">
@@ -21,18 +21,187 @@
 <header class="site-header">
   <a class="logo" href="index.html" aria-label="GendyMED"><span class="logo-gendy">Gendy</span><span class="logo-med">MED</span></a>
   <nav class="header-actions" aria-label="Actions">
+    <button class="btn btn-outline btn-font" type="button" data-font="down" aria-label="Decrease font size">A-</button>
+    <button class="btn btn-outline btn-font" type="button" data-font="up" aria-label="Increase font size">A+</button>
     <a class="btn btn-outline" href="../login.html" hreflang="ar" lang="ar">العربية</a>
   </nav>
 </header>
 
-<main class="hero" style="min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-  <h1>Registration coming soon</h1>
-  <a class="btn btn-login" href="index.html" style="margin-top:26px;">Back to home</a>
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>Medical team sign-in</h1>
+    <p class="auth-sub">Public content is open to everyone. Staff content appears here automatically after you sign in with a verified email.</p>
+
+    <div class="notice-box" data-auth-unconfigured hidden>
+      <p><strong>Sign-in is in final setup.</strong> This page activates as soon as the platform's Firebase configuration is connected — it will work immediately, with no change needed here.</p>
+      <a class="btn btn-login" href="index.html">Back to home</a>
+    </div>
+
+    <div data-auth-ui hidden>
+      <div class="auth-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" data-tab="signin" class="active">Sign in</button>
+        <button type="button" data-tab="register">New account</button>
+      </div>
+
+      <form data-form-signin novalidate>
+        <div class="auth-field">
+          <label for="si-email">Email</label>
+          <input id="si-email" type="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="si-password">Password</label>
+          <input id="si-password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-auth-submit" type="submit">Sign in</button>
+        <a class="auth-forgot" href="#" data-forgot>Forgot your password?</a>
+      </form>
+
+      <form data-form-register hidden novalidate>
+        <div class="auth-field">
+          <label for="rg-email">Email</label>
+          <input id="rg-email" type="email" name="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="rg-password">Password</label>
+          <input id="rg-password" type="password" name="password" autocomplete="new-password" required>
+        </div>
+        <div class="auth-field">
+          <label for="rg-password2">Confirm password</label>
+          <input id="rg-password2" type="password" name="password2" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn-auth-submit" type="submit">Create account</button>
+        <p class="auth-note">After creating your account you will receive a verification email; verify it first, then staff content appears automatically when you sign in.</p>
+      </form>
+
+      <div class="auth-divider">or continue with</div>
+      <button class="provider-btn" type="button" data-provider="google">Google</button>
+      <button class="provider-btn" type="button" data-provider="facebook" disabled>Facebook <span class="soon">Soon</span></button>
+      <p class="auth-note">Facebook sign-in is waiting on the platform administration's Meta app step.</p>
+
+      <p class="auth-msg" data-auth-msg role="alert" aria-live="polite"></p>
+    </div>
+  </div>
 </main>
 
 <footer class="site-footer">
   <p class="footer-goal">Educational, non-commercial platform for the medical team. Trusted references only; the medical team decides.</p>
 </footer>
 
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/firebase-config.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var msg = document.querySelector("[data-auth-msg]");
+  function show(text, ok) {
+    msg.textContent = text || "";
+    msg.className = "auth-msg " + (ok ? "ok" : "error");
+  }
+  var ERRORS = {
+    "auth/invalid-credential": "Incorrect email or password.",
+    "auth/user-not-found": "No account exists for this email.",
+    "auth/wrong-password": "Incorrect password.",
+    "auth/invalid-email": "The email address is not valid.",
+    "auth/email-already-in-use": "This email is already registered — try signing in.",
+    "auth/weak-password": "Weak password — it must be at least 6 characters.",
+    "auth/popup-closed-by-user": "The sign-in window was closed before finishing.",
+    "auth/cancelled-popup-request": "The sign-in was cancelled.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled yet in the platform settings.",
+    "auth/too-many-requests": "Too many attempts — wait a little, then try again.",
+    "auth/network-request-failed": "Network error — check your connection and try again."
+  };
+  function errText(e) { return ERRORS[e && e.code] || "Something went wrong — please try again."; }
+
+  if (!window.GendyAuth.configured) {
+    document.querySelector("[data-auth-unconfigured]").hidden = false;
+    return;
+  }
+  document.querySelector("[data-auth-ui]").hidden = false;
+
+  // Already signed in? Switch automatically to the staff area — no extra steps.
+  window.GendyAuth.onUser(function (user) {
+    if (user) window.location.replace("staff.html");
+  });
+
+  function whenSdk(cb) {
+    var t = setInterval(function () {
+      if (window.GendyAuth._sdk) { clearInterval(t); cb(window.GendyAuth._sdk); }
+    }, 50);
+  }
+
+  // Tabs
+  var signinForm = document.querySelector("[data-form-signin]");
+  var registerForm = document.querySelector("[data-form-register]");
+  document.querySelectorAll("[data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var reg = btn.getAttribute("data-tab") === "register";
+      signinForm.hidden = reg;
+      registerForm.hidden = !reg;
+      show("");
+    });
+  });
+
+  signinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("si-email").value.trim();
+    var pass = document.getElementById("si-password").value;
+    whenSdk(function (sdk) {
+      sdk.authMod.signInWithEmailAndPassword(sdk.auth, email, pass)
+        .then(function () { show("Signed in — taking you to the staff area...", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  registerForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("rg-email").value.trim();
+    var pass = document.getElementById("rg-password").value;
+    var pass2 = document.getElementById("rg-password2").value;
+    if (pass !== pass2) { show("The two passwords do not match."); return; }
+    whenSdk(function (sdk) {
+      sdk.authMod.createUserWithEmailAndPassword(sdk.auth, email, pass)
+        .then(function (cred) {
+          var user = cred.user;
+          // Best-effort profile document (self-only per firestore.rules).
+          try {
+            sdk.fsMod.setDoc(sdk.fsMod.doc(sdk.db, "users", user.uid), {
+              uid: user.uid,
+              email: user.email,
+              createdAt: sdk.fsMod.serverTimestamp()
+            }).catch(function () {});
+          } catch (ignore) {}
+          return sdk.authMod.sendEmailVerification(user);
+        })
+        .then(function () {
+          show("Account created and a verification email sent. Verify your email first, then open the staff area.", true);
+        })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  document.querySelector("[data-forgot]").addEventListener("click", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("si-email").value.trim();
+    if (!email) { show("Type your email first, then click “Forgot your password”."); return; }
+    whenSdk(function (sdk) {
+      sdk.authMod.sendPasswordResetEmail(sdk.auth, email)
+        .then(function () { show("A password-reset email was sent to your inbox.", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+
+  document.querySelector('[data-provider="google"]').addEventListener("click", function () {
+    whenSdk(function (sdk) {
+      var provider = new sdk.authMod.GoogleAuthProvider();
+      sdk.authMod.signInWithPopup(sdk.auth, provider)
+        .then(function () { show("Signed in — taking you to the staff area...", true); })
+        .catch(function (err) { show(errText(err)); });
+    });
+  });
+})();
+</script>
 </body>
 </html>

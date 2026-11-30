@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>GendyMED | Evidence-Based Medical Reference for the Medical Team</title>
 <meta name="description" content="GendyMED is an educational, non-commercial medical reference for the whole medical team (doctors, pharmacists, nurses, lab): trusted, up-to-date references and research in diagnosis, treatment, surgery and drugs, with search by text, voice and image and AI-ranked results with honest match percentages.">
-<meta name="keywords" content="medical reference, diagnosis, treatment, surgery, drugs, active ingredients, treatment protocols, medical team, clinical research, GendyMED">
+<meta name="keywords" content="medical reference, diagnosis, treatment, surgery, drugs, active ingredients, treatment protocols, medical team, clinical research, GendyMED, GendyMed, Gendy Med, جندي ميد, جندي مد, جيندي ميد, جنديميد">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://gendymed.web.app/en/">
 <link rel="alternate" hreflang="ar" href="https://gendymed.web.app/">
@@ -28,17 +28,31 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "GendyMED",
-  "url": "https://gendymed.web.app/",
-  "inLanguage": ["ar", "en"],
-  "description": "An educational, non-commercial medical reference for the whole medical team: trusted, up-to-date references in diagnosis, treatment, surgery and drugs.",
-  "isAccessibleForFree": true,
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://gendymed.web.app/en/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://gendymed.web.app/#org",
+      "name": "GendyMED",
+      "alternateName": ["GendyMED", "GendyMed", "Gendy Med", "جندي ميد", "جندي مد", "جيندي ميد", "جنديميد"],
+      "url": "https://gendymed.web.app/",
+      "description": "GendyMED (جندي ميد) — Med is short for Medical: an educational, non-commercial medical reference for the whole medical team."
+    },
+    {
+      "@type": "WebSite",
+      "name": "GendyMED",
+      "alternateName": ["GendyMED", "GendyMed", "Gendy Med", "جندي ميد", "جندي مد", "جيندي ميد", "جنديميد"],
+      "url": "https://gendymed.web.app/",
+      "inLanguage": ["ar", "en"],
+      "publisher": { "@id": "https://gendymed.web.app/#org" },
+      "description": "An educational, non-commercial medical reference for the whole medical team: trusted, up-to-date references in diagnosis, treatment, surgery and drugs.",
+      "isAccessibleForFree": true,
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://gendymed.web.app/en/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -50,7 +64,7 @@
     <button class="btn btn-outline btn-font" type="button" data-font="down" aria-label="Decrease font size">A-</button>
     <button class="btn btn-outline btn-font" type="button" data-font="up" aria-label="Increase font size">A+</button>
     <a class="btn btn-outline" href="../" hreflang="ar" lang="ar">العربية</a>
-    <a class="btn btn-login" href="login.html">Login</a>
+    <a class="btn btn-login" href="login.html" data-auth-link data-staff-href="staff.html">Login</a>
   </nav>
 </header>
 
@@ -154,5 +168,7 @@
 </footer>
 
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/firebase-config.js"></script>
+<script src="../assets/js/auth.js"></script>
 </body>
 </html>
