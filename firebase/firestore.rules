@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// ============================================================================
+// GendyMED — Firestore security rules (two-layer model)
+// Layer 1 (public): awareness content — anyone may read, no client writes.
+// Layer 2 (staff):  medical-team content — read requires a signed-in user
+//                   whose email is VERIFIED (email_verified == true).
+//                   No client writes (content is managed via the console /
+//                   admin tooling until a role system exists).
+// /users/{uid}:     self-only profile; uid and createdAt are immutable.
+// Everything else:  denied (catch-all).
+//
+// STATUS: committed to the repo; deployment to project gendymed-57162 is a
+// separate platform step (Firebase Console → Firestore → Rules, or
+// `firebase deploy --only firestore:rules` with firebase.json at repo root).
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInVerified() {
+      return request.auth != null
+          && request.auth.token.email_verified == true;
+    }
+
+    // ---------- Layer 1: public awareness content ----------
+    match /public_content/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /public_categories/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ---------- Layer 2: staff-only content ----------
+    // (Collection set covers both the phase-2 build names and the names in
+    // the PC agent's reported rules: clinical_protocols, clinical_data,
+    // drug_references, medical_team.)
+    match /staff_announcements/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /staff_protocols/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /staff_content/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /clinical_protocols/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /clinical_data/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /drug_references/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+    match /medical_team/{doc} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+
+    // ---------- User profiles (self-only) ----------
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.uid == uid;
+      allow update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    // ---------- Catch-all: deny ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
